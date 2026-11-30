@@ -16,7 +16,6 @@ return [
 
 	'vue-test-utils' => [
 		'localBasePath' => MW_INSTALL_PATH . '/resources/lib/vue-test-utils',
-		'remoteBasePath' => "$wgResourceBasePath/resources/lib/vue-test-utils",
 		'packageFiles' => [
 			[
 				'name' => 'vue-test-utils.js',
@@ -136,6 +135,7 @@ return [
 
 	'test.MediaWiki' => [
 		'scripts' => [
+			'tests/qunit/resources/jquery.confirmable.test.js',
 			'tests/qunit/resources/jquery.highlightText.test.js',
 			'tests/qunit/resources/jquery.lengthLimit.test.js',
 			'tests/qunit/resources/jquery.makeCollapsible.test.js',
@@ -213,6 +213,7 @@ return [
 		],
 		/** @phpcs-require-sorted-array */
 		'dependencies' => [
+			'jquery.confirmable',
 			'jquery.highlightText',
 			'jquery.lengthLimit',
 			'jquery.makeCollapsible',

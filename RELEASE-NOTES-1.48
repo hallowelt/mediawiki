@@ -185,6 +185,8 @@ For notes on 1.47.x and older releases, see HISTORY.
 
 * ResourceLoader::inDebugMode(), deprecated since 1.47, has been
   removed.
+* ResourceLoader\FileModule $localBasePath argument has been removed
+  without deprecation. Use $options['localBasePath'] instead.
 * LanguageQqx::getMessage(), deprecated since 1.41, has been removed
   along with the LanguageQqx class. Use
   LanguageFactory::getLanguage( 'qqx' ) instead.
@@ -297,6 +299,8 @@ For notes on 1.47.x and older releases, see HISTORY.
   SpecialWhatLinksHereBacklinkQuery hook instead.
 * EditPage::getEditToolbar() always returns null and has been
   deprecated.
+* ParserOutputAccess::clearLocalCache() has been deprecated. Use
+  ParserOutputAccess::clearProcessCache() instead.
 * RevisionStore::getRecentChange() has been deprecated and emits deprecation
   warnings. Use RecentChangeLookup::getRecentChangeByRevision() instead.
 * RevisionStore::getRcIdIfUnpatrolled() has been deprecated without a
