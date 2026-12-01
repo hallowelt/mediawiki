@@ -35,6 +35,7 @@ return [
 			'Logos' => false,
 			'Favicon' => '/favicon.ico',
 			'AppleTouchIcon' => false,
+			'WebAppManifest' => false,
 			'ReferrerPolicy' => false,
 			'TmpDirectory' => false,
 			'UploadBaseUrl' => '',
@@ -2183,7 +2184,7 @@ return [
 			],
 			'WatchlistExpiry' => false,
 			'EnableWatchstarPopover' => false,
-			'EnableWatchlistLabels' => false,
+			'EnableWatchlistLabels' => true,
 			'WatchlistLabelsMaxPerUser' => 100,
 			'WatchlistPurgeRate' => 0.1,
 			'WatchlistExpiryMaxDuration' => '1 year',
@@ -2870,6 +2871,10 @@ return [
 				'null',
 			],
 			'Logos' => [
+				'object',
+				'boolean',
+			],
+			'WebAppManifest' => [
 				'object',
 				'boolean',
 			],

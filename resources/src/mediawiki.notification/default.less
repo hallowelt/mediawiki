@@ -1,5 +1,7 @@
 @import 'mediawiki.skin.variables.less';
 
+@transition-offset-notification: @size-200;
+
 .mw-notification-area-overlay {
 	position: absolute;
 	top: 0;
@@ -42,7 +44,7 @@
 	/* Click handler in mediawiki.notification.js */
 	cursor: pointer;
 	opacity: 0;
-	transform: translateX( 35px );
+	transform: translateX( @transition-offset-notification );
 	transition: opacity 0.35s ease-in-out, transform 0.35s ease-in-out;
 	pointer-events: auto;
 	/* stylelint-disable-next-line declaration-property-value-keyword-no-deprecated */
@@ -56,7 +58,7 @@
 
 .mw-notification-replaced {
 	opacity: 0;
-	transform: translateY( -35px );
+	transform: translateY( calc( -1 * @transition-offset-notification ) );
 	pointer-events: none;
 }
 
@@ -82,4 +84,34 @@
 .mw-notification.mw-notification-type-notice {
 	background-color: @background-color-notice-subtle;
 	border-color: @border-color-notice;
+}
+
+// Show notifications at the bottom of the screen on mobile, where the header uses the top.
+@media screen and ( max-width: @max-width-breakpoint-mobile ) {
+	.mw-notification-area {
+		// Ignore the scroll-based layout mode, which expects a top position.
+		position: fixed;
+		top: auto;
+		bottom: 0;
+		left: 0;
+		width: auto;
+	}
+
+	// Override the `top` that skins set for the layout mode.
+	.mw-notification-area.mw-notification-area-layout {
+		top: auto;
+	}
+
+	.mw-notification {
+		transform: translateY( @transition-offset-notification );
+	}
+
+	.mw-notification-visible {
+		transform: translateY( 0 );
+	}
+
+	// Repeat the rule, so that `.mw-notification` above does not override it.
+	.mw-notification-replaced {
+		transform: translateY( calc( -1 * @transition-offset-notification ) );
+	}
 }

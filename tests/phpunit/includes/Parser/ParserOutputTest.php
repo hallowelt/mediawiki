@@ -1177,6 +1177,28 @@ class ParserOutputTest extends MediaWikiLangTestCase {
 			[ 'getRevisionUsedSha1Base36' => '' ]
 		];
 
+		// cache expiry and source ------------
+		yield 'only right cache expiry' => [
+			[],
+			[ 'cacheExpiry' => [ 20, 'slot-b' ] ],
+			[ 'getCacheExpiry' => 20, 'getCacheExpirySource' => 'slot-b' ],
+		];
+		yield 'left lower cache expiry wins' => [
+			[ 'cacheExpiry' => [ 10, 'slot-a' ] ],
+			[ 'cacheExpiry' => [ 20, 'slot-b' ] ],
+			[ 'getCacheExpiry' => 10, 'getCacheExpirySource' => 'slot-a' ],
+		];
+		yield 'right lower cache expiry wins' => [
+			[ 'cacheExpiry' => [ 20, 'slot-a' ] ],
+			[ 'cacheExpiry' => [ 10, 'slot-b' ] ],
+			[ 'getCacheExpiry' => 10, 'getCacheExpirySource' => 'slot-b' ],
+		];
+		yield 'equal cache expiry keeps left source' => [
+			[ 'cacheExpiry' => [ 20, 'slot-a' ] ],
+			[ 'cacheExpiry' => [ 20, 'slot-b' ] ],
+			[ 'getCacheExpiry' => 20, 'getCacheExpirySource' => 'slot-a' ],
+		];
+
 		// limit report (recursive max) ------------
 		$a = [
 			'limitReportData' => [
@@ -1278,6 +1300,9 @@ class ParserOutputTest extends MediaWikiLangTestCase {
 		}
 		if ( isset( $spec['cacheTime'] ) ) {
 			$po->setCacheTime( $spec['cacheTime'] );
+		}
+		if ( isset( $spec['cacheExpiry'] ) ) {
+			$po->updateCacheExpiry( ...$spec['cacheExpiry'] );
 		}
 		if ( isset( $spec['revisionTimestamp'] ) ) {
 			$po->setRevisionTimestamp( $spec['revisionTimestamp'] );
@@ -1539,6 +1564,29 @@ class ParserOutputTest extends MediaWikiLangTestCase {
 		$json = $po->toJsonArray();
 		$this->assertSame( [ 'a', '123' ], $json['Modules'] );
 		$this->assertSame( [ '456', 'b' ], $json['ModuleStyles'] );
+	}
+
+	/**
+	 * @covers \MediaWiki\Parser\ParserOutput::jsonClassHintFor
+	 */
+	public function testNamespaceMapsSerializeAsObjects() {
+		$codec = new JsonCodec();
+		$po = new ParserOutput;
+		$po->addLink( Title::makeTitle( NS_MAIN, 'Link1' ), 42 );
+		$po->addTemplate( Title::makeTitle( NS_MAIN, 'Template1' ), 43, 4343 );
+
+		$json = json_decode( $codec->serialize( $po ) );
+		$this->assertEquals( (object)[ '0' => (object)[ 'Link1' => 42 ] ], $json->Links );
+		$this->assertEquals( (object)[ '0' => (object)[ 'Template1' => 43 ] ], $json->Templates );
+		$this->assertEquals( (object)[ '0' => (object)[ 'Template1' => 4343 ] ], $json->TemplateIds );
+		$this->assertEquals( (object)[], $json->ExistenceLinks );
+
+		// toJsonArray() returns these maps as stdClass, they must come back as arrays
+		$po2 = TestingAccessWrapper::newFromObject( $codec->newFromJsonArray( $codec->toJsonArray( $po ) ) );
+		$this->assertSame( [ 0 => [ 'Link1' => 42 ] ], $po2->mLinks );
+		$this->assertSame( [ 0 => [ 'Template1' => 43 ] ], $po2->mTemplates );
+		$this->assertSame( [ 0 => [ 'Template1' => 4343 ] ], $po2->mTemplateIds );
+		$this->assertSame( [], $po2->existenceLinks );
 	}
 
 	/**
