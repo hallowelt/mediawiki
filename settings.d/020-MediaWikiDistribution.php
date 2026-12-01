@@ -12,7 +12,6 @@ wfLoadExtension( 'Nuke' );
 wfLoadExtension( 'ParserFunctions' );
 $GLOBALS['wgPFEnableStringFunctions'] = true;
 
-wfLoadExtension( 'Renameuser' );
 wfLoadExtension( 'SyntaxHighlight_GeSHi' );
 wfLoadExtension( 'WikiEditor' );
 wfLoadExtension( 'CodeEditor' );
