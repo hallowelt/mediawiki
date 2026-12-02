@@ -27,14 +27,14 @@ use Wikimedia\Timestamp\TimestampFormat as TS;
  * @covers \MediaWiki\Permissions\UserAuthority
  */
 class DeferredBlockMaterializerTest extends MediaWikiIntegrationTestCase {
+	use DeferredBlockTestTrait;
 
 	private User $target;
 	private User $sysop;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->overrideConfigValue( MainConfigNames::EnableMultiBlocks, true );
-		$this->setGroupPermissions( 'sysop', 'deferredblock', true );
+		$this->enableDeferredBlocks();
 		$this->target = $this->getTestUser()->getUser();
 		$this->sysop = $this->getTestUser( [ 'sysop', 'suppress' ] )->getUser();
 		RequestContext::getMain()->setUser( $this->target );
@@ -47,16 +47,14 @@ class DeferredBlockMaterializerTest extends MediaWikiIntegrationTestCase {
 		?string $target = null,
 		string|bool $conflictMode = BlockUser::CONFLICT_FAIL
 	): DatabaseBlock {
-		$status = $this->getServiceContainer()->getBlockUserFactory()->newBlockUser(
+		return $this->placeTestDeferredBlock(
 			$target ?? $this->target,
 			$this->sysop,
+			$options,
+			$restrictions,
 			$expiry,
-			'test deferred block',
-			[ 'isDeferred' => true ] + $options,
-			$restrictions
-		)->placeBlock( $conflictMode );
-		$this->assertStatusGood( $status );
-		return $status->getValue();
+			$conflictMode
+		);
 	}
 
 	/**
@@ -70,12 +68,6 @@ class DeferredBlockMaterializerTest extends MediaWikiIntegrationTestCase {
 
 	private function getMaterializer(): DeferredBlockMaterializer {
 		return $this->getServiceContainer()->getDeferredBlockMaterializer();
-	}
-
-	private function isDeferred( DatabaseBlock $block ): bool {
-		return $this->getServiceContainer()->getDatabaseBlockStore()
-			->newFromID( $block->getId(), true, false, true )
-			->isDeferred();
 	}
 
 	private function getLogRows( string $logType, ?string $logAction = null ): array {
@@ -144,6 +136,7 @@ class DeferredBlockMaterializerTest extends MediaWikiIntegrationTestCase {
 
 		$this->assertFalse( $this->getMaterializer()->materialize( $block ) );
 		$this->assertTrue( $this->isDeferred( $block ) );
+		$this->assertSame( [], $this->getLogRows( 'block' ) );
 		$this->assertSame( [], $this->getLogRows( 'deferredblock', 'materialize' ) );
 	}
 
@@ -261,11 +254,22 @@ class DeferredBlockMaterializerTest extends MediaWikiIntegrationTestCase {
 		$this->assertCount( 1, $this->getLogRows( 'deferredblock', 'materialize' ) );
 	}
 
+	public function testMaterializedOnAuthorizeWriteHasOneBlockError(): void {
+		$this->placeDeferredBlock();
+
+		$status = PermissionStatus::newEmpty();
+		$this->target->authorizeWrite( 'edit', Title::newFromText( 'Test page' ), $status );
+		$this->assertStatusError( 'blockedtext', $status );
+		$this->assertCount( 1, $status->getMessages() );
+	}
+
 	public function testMaterializedOnAuthorizeAction(): void {
 		$block = $this->placeDeferredBlock();
 
-		$this->assertFalse( $this->target->authorizeAction( 'upload' ) );
+		$status = PermissionStatus::newEmpty();
+		$this->assertFalse( $this->target->authorizeAction( 'upload', $status ) );
 		$this->assertFalse( $this->isDeferred( $block ) );
+		$this->assertCount( 1, $status->getMessages() );
 	}
 
 	public function testNotMaterializedForOtherUser(): void {
@@ -303,5 +307,126 @@ class DeferredBlockMaterializerTest extends MediaWikiIntegrationTestCase {
 
 		$this->assertNotNull( $this->attemptEdit( 'Blocked page' ) );
 		$this->assertFalse( $this->isDeferred( $block ) );
+	}
+
+	public function testMaterializeForActionReturnsMaterializedBlock(): void {
+		$block = $this->placeDeferredBlock();
+
+		$result = $this->getMaterializer()->materializeForAction( 'edit', $this->target, null );
+		$this->assertCount( 1, $result );
+		$this->assertSame( $block->getId(), $result[0]->getId() );
+		$this->assertFalse( $result[0]->isDeferred() );
+		$this->assertFalse( $this->isDeferred( $block ) );
+		$this->assertSame( [], $this->getMaterializer()->materializeForAction( 'edit', $this->target, null ) );
+	}
+
+	public function testReadOnlyBlockPreventsAuthorizeWriteWithOrdinaryBlock(): void {
+		$ordinaryBlock = $this->getServiceContainer()->getBlockUserFactory()->newBlockUser(
+			$this->target,
+			$this->sysop,
+			'infinity',
+			'test ordinary block'
+		)->placeBlock()->getValue();
+		$deferredBlock = $this->placeDeferredBlock( 'infinity', [], [], null, BlockUser::CONFLICT_NEW );
+		$this->overrideConfigValue( MainConfigNames::ReadOnly, 'Testing' );
+
+		$status = PermissionStatus::newEmpty();
+		$this->assertFalse(
+			$this->target->authorizeWrite( 'edit', Title::newFromText( 'Test page' ), $status )
+		);
+		$ids = array_map( static fn ( Block $b ) => $b->getId(), $status->getBlock()->toArray() );
+		sort( $ids );
+		$this->assertSame( [ $ordinaryBlock->getId(), $deferredBlock->getId() ], $ids );
+		$this->assertCount( 2, $status->getMessages() );
+		$this->assertFalse(
+			$this->target->authorizeWrite( 'edit', Title::newFromText( 'Test page' ) )
+		);
+		$this->assertTrue( $this->isDeferred( $deferredBlock ) );
+		$this->assertSame( [], $this->getLogRows( 'deferredblock', 'materialize' ) );
+	}
+
+	public function testReadOnlyBlockPreventsAuthorizeAction(): void {
+		$block = $this->placeDeferredBlock();
+		$this->overrideConfigValue( MainConfigNames::ReadOnly, 'Testing' );
+
+		$status = PermissionStatus::newEmpty();
+		$this->assertFalse( $this->target->authorizeAction( 'upload', $status ) );
+		$this->assertStatusError( 'blockedtext', $status );
+		$this->assertFalse( $this->target->authorizeAction( 'upload' ) );
+		$this->assertTrue( $this->isDeferred( $block ) );
+		$this->assertSame( [], $this->getLogRows( 'block' ) );
+		$this->assertSame( [], $this->getLogRows( 'deferredblock', 'materialize' ) );
+	}
+
+	public function testMaterializeForActionReturnsBlockWhenReadOnly(): void {
+		$block = $this->placeDeferredBlock();
+		$this->overrideConfigValue( MainConfigNames::ReadOnly, 'Testing' );
+
+		$result = $this->getMaterializer()->materializeForAction( 'edit', $this->target, null );
+		$this->assertCount( 1, $result );
+		$this->assertSame( $block->getId(), $result[0]->getId() );
+		$this->assertTrue( $result[0]->isDeferred() );
+	}
+
+	public function testMaterializeForActionReturnsAllBlocksWhenReadOnly(): void {
+		$block1 = $this->placeDeferredBlock();
+		$block2 = $this->placeDeferredBlock( '1 week', [], [], null, BlockUser::CONFLICT_NEW );
+		$this->overrideConfigValue( MainConfigNames::ReadOnly, 'Testing' );
+
+		$result = $this->getMaterializer()->materializeForAction( 'edit', $this->target, null );
+		$ids = array_map( static fn ( Block $b ) => $b->getId(), $result );
+		sort( $ids );
+		$this->assertSame( [ $block1->getId(), $block2->getId() ], $ids );
+	}
+
+	private function placePartialBlock( string $page, bool $deferred ): DatabaseBlock {
+		$options = [ 'isPartial' => true ];
+		$restrictions = [ new PageRestriction( 0, $this->getExistingTestPage( $page )->getId() ) ];
+		if ( $deferred ) {
+			return $this->placeDeferredBlock( 'infinity', $options, $restrictions, null, BlockUser::CONFLICT_NEW );
+		}
+		return $this->placeTestBlock( $this->target, $this->sysop, $options, $restrictions );
+	}
+
+	public static function provideMaterialize(): array {
+		return [
+			'Materialize' => [ true ],
+			'Do not materialize' => [ false ],
+		];
+	}
+
+	/** @dataProvider provideMaterialize */
+	public function testGetBlockForSitewide( bool $materialize ): void {
+		$block = $this->placeDeferredBlock();
+
+		$result = $this->getMaterializer()->getBlockForSitewide( $this->target, $materialize );
+		$this->assertSame( $materialize, $result !== null );
+		$this->assertSame( !$materialize, $this->isDeferred( $block ) );
+	}
+
+	public function testGetBlockForSitewideIgnoresPartialBlock(): void {
+		$deferred = $this->placePartialBlock( 'Blocked page', true );
+		$this->placePartialBlock( 'Other page', false );
+
+		$this->assertNull( $this->getMaterializer()->getBlockForSitewide( $this->target, true ) );
+		$this->assertTrue( $this->isDeferred( $deferred ) );
+	}
+
+	public function testGetBlockForSitewideNotMaterializedForOtherUser(): void {
+		$block = $this->placeDeferredBlock();
+		RequestContext::getMain()->setUser( $this->sysop );
+
+		$this->assertNull( $this->getMaterializer()->getBlockForSitewide( $this->target, true ) );
+		$this->assertTrue( $this->isDeferred( $block ) );
+	}
+
+	public function testGetBlockForSitewideWhenReadOnly(): void {
+		$block = $this->placeDeferredBlock();
+		$this->overrideConfigValue( MainConfigNames::ReadOnly, 'Testing' );
+
+		$result = $this->getMaterializer()->getBlockForSitewide( $this->target, true );
+		$this->assertNotNull( $result );
+		$this->assertTrue( $result->isSitewide() );
+		$this->assertTrue( $this->isDeferred( $block ) );
 	}
 }
