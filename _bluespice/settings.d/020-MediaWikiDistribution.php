@@ -13,7 +13,6 @@ $GLOBALS['bsgEnabledExtensions']['Nuke'] = true;
 $GLOBALS['bsgEnabledExtensions']['ParserFunctions'] = true;
 $GLOBALS['wgPFEnableStringFunctions'] = true;
 
-$GLOBALS['bsgEnabledExtensions']['Renameuser'] = true;
 $GLOBALS['bsgEnabledExtensions']['SyntaxHighlight_GeSHi'] = true;
 $GLOBALS['bsgEnabledExtensions']['WikiEditor'] = true;
 
