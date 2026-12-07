@@ -433,6 +433,13 @@ class MainConfigSchema {
 	/**
 	 * The URL path of the skins directory.
 	 *
+	 * This exists primarily to support developer setups that clone skin repos
+	 * outside the MediaWiki install path. This requires:
+	 *
+	 * 1. set $wgStyleDirectory
+	 * 2. expose this on your webserver if not already
+	 * 3. set $wgStylePath
+	 *
 	 * Defaults to "{$wgResourceBasePath}/skins".
 	 *
 	 * @since 1.3
@@ -3446,6 +3453,28 @@ class MainConfigSchema {
 	 *   - 1.47: Added support for reading new schema
 	 */
 	public const FileSchemaMigrationStage = [
+		'default' => SCHEMA_COMPAT_OLD,
+		'type' => 'integer',
+	];
+
+	/**
+	 * Migration stage for the format of the log_params field in the logging table
+	 *
+	 * Controls which format new log entries are written in. Reading always
+	 * detects the format of each row, so both formats are read regardless
+	 * of this setting.
+	 *
+	 * Use the SCHEMA_COMPAT_XXX flags. Supported values:
+	 *
+	 *   - SCHEMA_COMPAT_OLD: write log parameters as serialized PHP
+	 *   - SCHEMA_COMPAT_NEW: write log parameters as JSON
+	 *
+	 * History:
+	 *   - 1.48: Added
+	 *
+	 * @since 1.48
+	 */
+	public const LogParamsMigrationStage = [
 		'default' => SCHEMA_COMPAT_OLD,
 		'type' => 'integer',
 	];

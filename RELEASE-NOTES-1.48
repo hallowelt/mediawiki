@@ -50,6 +50,10 @@ For notes on 1.47.x and older releases, see HISTORY.
 * $wgWatchUserPageOnAccountCreation controls whether newly created accounts
   watch their own user page and user talk page. Defaults to true (the previous
   behavior).
+* (T398151) Added $wgLogParamsMigrationStage, which controls whether new
+  log entries store their parameters (log_params) as JSON (SCHEMA_COMPAT_NEW)
+  or as serialized PHP (SCHEMA_COMPAT_OLD, the default and previous behavior).
+  Both formats are read regardless of this setting.
 * …
 
 ==== Changed configuration ====
@@ -104,6 +108,10 @@ For notes on 1.47.x and older releases, see HISTORY.
   one event is emitted per affected entity. Together they provide a modern
   replacement for the ChangeTagsAfterUpdateTags hook. Tags attached to a
   recentchanges row alone are not reported by an event yet.
+* (T444158) The new extendStashEdit JavaScript hook lets extensions add
+  parameters to the action=stashedit API request that the wikitext editor
+  sends before an edit is saved. It works like the extendLogout hook, see
+  mw.Api#prepareExtensibleApiRequest.
 * DatabaseBlock has new isDeferred() and setDeferred() methods. Deferred blocks
   are stored with the DatabaseBlockStore::DELETED_DEFERRED bit set in
   bl_deleted, which can be combined with the existing hide user and hide block
@@ -130,34 +138,44 @@ For notes on 1.47.x and older releases, see HISTORY.
 
 ==== New external libraries ====
 
-* Added report-uri/dbsc-php at 0.2.1.
+* Added report-uri/dbsc-php at 0.2.2.
 * …
 
 ===== New development-only external libraries =====
 
+* Added brianium/paratest >= 6.0.0
 * Added globals at 17.14.0.
 * …
 
 ==== Changed external libraries ====
 
-* Updated composer/semver from 3.5.1 to 3.6.0.
-* Updated monolog/monolog from 3.12.0 to 3.12.1.
-* Updated vue and vue-compiler-dom from 3.5.17 to 3.5.45.
-* Updated wikimedia/css-sanitizer from 6.2.1 to 6.2.2.
-* Updated wikimedia/ip-utils from 6.0.1 to 6.0.3.
-* Updated wikimedia/less from 5.5.1 to 5.5.2.
-* Updated wikimedia/xmp-reader from 0.10.3 to 0.11.0.
 * Updated codex, codex-design-tokens and codex-icons
   from v2.7.0 to v2.8.0.
+* Updated composer/semver from 3.5.1 to 3.6.0.
+* Updated guzzlehttp/guzzle from 7.16.5 to 7.17.2.
+* Updated justinrainbow/json-schema from 6.14.0 to 6.16.0.
+* Updated mck89/peast from 1.18.0 to 1.18.3.
+* Updated monolog/monolog from 3.12.0 to 3.13.0.
 * Updated OOUI from v0.54.2 to v0.54.3
+* Updated symfony/polyfill-php86 from 1.43.0 to 1.44.1.
+* Updated symfony/yaml from 7.4.24 to 7.4.25.
+* Updated vue and vue-compiler-dom from 3.5.17 to 3.5.45.
+* Updated wikimedia/css-sanitizer from 6.2.1 to 6.2.3.
+* Updated wikimedia/ip-utils from 6.0.1 to 6.0.3.
+* Updated wikimedia/less from 5.5.1 to 5.5.2.
+* Updated wikimedia/remex-html from 6.0.0 to 6.0.2.
+* Updated wikimedia/xmp-reader from 0.10.3 to 0.11.0.
 * …
 
 ===== Changed development-only external libraries =====
 
-* Updated doctrine/dbal from 3.10.6 to 4.5.0.
+* Updated doctrine/dbal from 3.10.6 to 4.6.0.
+* Updated ergebnis/phpunit-slow-test-detector from 2.26.0 to 2.29.0.
 * Updated eslint-config-wikimedia from 0.32.5 to 0.33.1.
 * Updated grunt-eslint from 24.3.0 to 26.0.0.
+* Updated mediawiki/mediawiki-codesniffer from 52.0.1 to 52.0.2.
 * Updated phpunit/phpunit from 9.6.38 to 9.6.39.
+* Updated seld/jsonlint from 1.12.1 to 1.12.2.
 * …
 
 ==== Removed external libraries ====
@@ -301,6 +319,9 @@ For notes on 1.47.x and older releases, see HISTORY.
 * SearchEngine::defaultNearMatcher(), deprecated since 1.40, has been removed.
   Use MediaWikiServices::getTitleMatcher() instead.
 * The no-op web2017-polyfills module, deprecated since 1.47, has been removed.
+* (T332865) Tests that extend MediaWikiUnitTestCase or
+  MediaWikiIntegrationTestCase now fail if they use a non-static PHPUnit data
+  provider. Make the data provider a static method.
 * …
 
 === Deprecations in 1.48 ===

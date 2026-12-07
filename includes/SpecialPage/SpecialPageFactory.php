@@ -670,6 +670,7 @@ class SpecialPageFactory {
 				'UserGroupAssignmentService',
 				'MultiFormatUserIdentityLookup',
 				'FormatterFactory',
+				'DeferredBlockMaterializer',
 			]
 		],
 		'EditWatchlist' => [
@@ -1265,6 +1266,7 @@ class SpecialPageFactory {
 				'UserNamePrefixSearch',
 				'RenameUserFactory',
 				'FormatterFactory',
+				'DeferredBlockMaterializer',
 			]
 		],
 		'Revisiondelete' => [
@@ -1272,6 +1274,7 @@ class SpecialPageFactory {
 			'services' => [
 				'PermissionManager',
 				'RepoGroup',
+				'DeferredBlockMaterializer',
 			],
 		],
 		'RunJobs' => [

@@ -2132,7 +2132,8 @@ return [
 			$services->getUserIdentityLookup(),
 			$services->getUserFactory(),
 			$services->getUserNameUtils(),
-			$services->getUserOptionsLookup()
+			$services->getUserOptionsLookup(),
+			$services->getDeferredBlockMaterializer()
 		);
 	},
 
@@ -2343,6 +2344,8 @@ return [
 		// in LocalSettings. For performance reasons, remoteBasePaths must be pre-resolved.
 		$extDir = realpath( $config->get( MainConfigNames::ExtensionDirectory ) )
 			?: $config->get( MainConfigNames::ExtensionDirectory );
+		$styleDir = realpath( $config->get( MainConfigNames::StyleDirectory ) )
+			?: $config->get( MainConfigNames::StyleDirectory );
 
 		$rl = new ResourceLoader(
 			$config,
@@ -2354,6 +2357,7 @@ return [
 				'maxageUnversioned' => $maxage['unversioned'] ?? null,
 				'remoteBasePaths' => [
 					$extDir => $config->get( MainConfigNames::ExtensionAssetsPath ),
+					$styleDir => $config->get( MainConfigNames::StylePath ),
 					MW_INSTALL_PATH => $config->get( MainConfigNames::ResourceBasePath ),
 				],
 			]
