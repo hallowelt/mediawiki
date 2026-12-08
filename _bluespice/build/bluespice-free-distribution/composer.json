@@ -22,7 +22,6 @@
 		"mediawiki/page-header": "dev-master",
 		"mediawiki/page-layouts": "dev-main",
 		"mediawiki/pdf-creator": "dev-REL1_47",
-		"mediawiki/renameuser": "dev-REL1_47",
 		"mediawiki/rss": "dev-REL1_47",
 		"mediawiki/standard-dialogs": "dev-REL1_47",
 		"mediawiki/two-col-conflict": "dev-REL1_47",
