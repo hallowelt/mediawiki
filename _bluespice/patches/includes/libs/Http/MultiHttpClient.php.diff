@@ -1,0 +1,45 @@
+diff --git a/includes/libs/Http/MultiHttpClient.php b/includes/libs/Http/MultiHttpClient.php
+index 72a9c8d5a6f..6bdeee4192d 100644
+--- a/includes/libs/Http/MultiHttpClient.php
++++ b/includes/libs/Http/MultiHttpClient.php
+@@ -66,6 +66,8 @@ class MultiHttpClient implements LoggerAwareInterface {
+	protected string $userAgent = 'wikimedia/multi-http-client v1.1';
+	protected LoggerInterface $logger;
+	protected array $headers = [];
++	protected bool $sslVerifyCert = false;
++	protected bool $sslVerifyHost = false;
+ 
+	private ?TelemetryHeadersInterface $telemetry = null;
+ 
+@@ -89,6 +91,8 @@ class MultiHttpClient implements LoggerAwareInterface {
+	 *   - caBundlePath      : path to specific Certificate Authority bundle (if any)
+	 *   - headers           : an array of default headers to send with every request
+	 *   - telemetry         : a {@link \Wikimedia\Http\RequestTelemetry] instance to track telemetry data
++	 *   - sslVerifyCert     :
++	 *   - sslVerifyHost     :
+	 */
+	public function __construct( array $options ) {
+		if ( isset( $options['caBundlePath'] ) ) {
+@@ -100,7 +104,8 @@ class MultiHttpClient implements LoggerAwareInterface {
+		static $opts = [
+			'connTimeout', 'maxConnTimeout', 'reqTimeout', 'maxReqTimeout',
+			'usePipelining', 'maxConnsPerHost', 'proxy', 'userAgent', 'logger',
+-			'localProxy', 'localVirtualHosts', 'headers', 'telemetry'
++			'localProxy', 'localVirtualHosts', 'headers', 'telemetry',
++			'sslVerifyCert', 'sslVerifyHost'
+		];
+		foreach ( $opts as $key ) {
+			if ( isset( $options[$key] ) ) {
+@@ -361,6 +366,12 @@ class MultiHttpClient implements LoggerAwareInterface {
+			curl_setopt( $ch, CURLOPT_SSL_VERIFYPEER, true );
+			curl_setopt( $ch, CURLOPT_CAINFO, $this->caBundlePath );
+		}
++		if ( $this->sslVerifyCert ) {
++			curl_setopt( $ch, CURLOPT_SSL_VERIFYPEER, $this->sslVerifyCert ? 1 : 0 );
++		}
++		if ( $this->sslVerifyHost ) {
++			curl_setopt( $ch, CURLOPT_SSL_VERIFYHOST, $this->sslVerifyHost ? 1 : 0 );
++		}
+		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
+ 
+		$url = $req['url'];
