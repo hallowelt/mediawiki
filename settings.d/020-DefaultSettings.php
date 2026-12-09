@@ -47,7 +47,8 @@ $GLOBALS['wgExtensionFunctions'][] = function() {
 $GLOBALS['wgExtensionFunctions'][] = function() {
 	$logKeys = $GLOBALS['wgLogTypes'];
 	foreach ( $logKeys as $logKey ) {
-		if ( $logKey === 'upload' ) {
+		// ERM51329: Restricted move and content model logs break the saved edit summary
+		if ( $logKey === 'upload' || $logKey === 'move' || $logKey === 'contentmodel' ) {
 			continue;
 		}
 		if ( !isset( $GLOBALS['wgLogRestrictions'][$logKey] ) ) {
