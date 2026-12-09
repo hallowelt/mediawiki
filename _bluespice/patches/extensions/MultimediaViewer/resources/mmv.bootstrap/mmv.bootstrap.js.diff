@@ -1,8 +1,8 @@
 diff --git a/resources/mmv.bootstrap/mmv.bootstrap.js b/resources/mmv.bootstrap/mmv.bootstrap.js
-index 3abb67e1..1646af24 100644
+index c9e2ef2..67b292d 100644
 --- a/resources/mmv.bootstrap/mmv.bootstrap.js
 +++ b/resources/mmv.bootstrap/mmv.bootstrap.js
-@@ -276,7 +276,7 @@ class MultimediaViewerBootstrap {
+@@ -371,7 +371,7 @@ class MultimediaViewerBootstrap {
 			// if this is a PDF filetype thumbnail, it can trick us,
 			// so we short-circuit that logic and use the file page title
 			// instead of the thumbnail logic.
@@ -11,61 +11,63 @@ index 3abb67e1..1646af24 100644
 		} else {
 			title = mw.Title.newFromImg( $thumb );
 		}
-@@ -329,7 +329,56 @@ class MultimediaViewerBootstrap {
-			// no longer supported
-			'[typeof*="mw:Image"]'
-		);
--		const title = mw.Title.newFromImg( $thumb );
+@@ -415,6 +415,39 @@ class MultimediaViewerBootstrap {
+		$link.add( $enlarge ).on( 'click', ( e ) => this.click( e, image ) );
+	}
+ 
++	/**
++	 * Gets the file title from a thumb, supporting NSFileRepo namespace
++	 * directories and old (archived) file versions, e.g.
++	 * - nsfr_img_auth.php/3000/e/ea/Image.png
++	 * - nsfr_img_auth.php/thumb/archive/3000/e/ea/20250326041929!Image.png/300px-Image.png
++	 * The archive timestamp is stored as `title.timestamp`.
++	 *
++	 * @param {jQuery} $thumb
++	 * @return {mw.Title|null}
++	 */
++	getTitleFromThumb( $thumb ) {
++		const match = new URL( $thumb.prop( 'src' ), location.href ).pathname
++			.match( /\/(archive\/)?(?:(\d+)\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/ );
++		if ( !match || ( !match[ 1 ] && !match[ 2 ] ) ) {
++			return mw.Title.newFromImg( $thumb );
++		}
 +
-+		/**
-+		 * nsfr_img_auth.php/3000/e/ea/Image.png
-+		 * nsfr_img_auth.php/thumb/4/4c/Image.png/300px-Image.png
-+		 * nsfr_img_auth.php/thumb/archive/3000/e/ea/20250326041929!Image.png/300px-Image.png
-+		 */
-+		const src = decodeURI( thumb.src );
-+		const parts = src.split( '/' );
-+
-+		let title;
-+		let isArchive;
-+		let namespaceNumber;
-+		let namespaceName;
-+		let fileName;
++		let fileName = decodeURIComponent( match[ 3 ] );
 +		let timestamp;
-+
-+		parts.forEach( ( part, index ) => {
-+			if ( part === 'archive' ) {
-+				isArchive = true;
-+			} else if ( /^\d{4}$/.test( part ) ) {
-+				namespaceNumber = part;
-+			} else if ( part.length === 2 && parts[ index - 1 ].length === 1 ) {
-+				// /e/ea/filename
-+				fileName = decodeURIComponent( parts[ index + 1 ] );
-+			}
-+		} );
-+
-+		if ( isArchive && fileName && fileName.includes( '!' ) ) {
-+			const archiveFileName = fileName.split( '!' );
-+			timestamp = archiveFileName[ 0 ];
-+			fileName = archiveFileName[ 1 ];
++		if ( match[ 1 ] && fileName.includes( '!' ) ) {
++			[ timestamp, fileName ] = fileName.split( '!' );
++		}
++		if ( match[ 2 ] ) {
++			fileName = `${ mw.config.get( 'wgFormattedNamespaces' )[ match[ 2 ] ] }:${ fileName }`;
 +		}
 +
-+		if ( namespaceNumber ) {
-+			const formattedNamespaces = mw.config.get( 'wgFormattedNamespaces' );
-+			namespaceName = formattedNamespaces[ namespaceNumber ];
-+			fileName = `${ namespaceName }:${ fileName }`;
-+		}
-+
-+		// File = 6
-+		title = mw.Title.makeTitle( 6, fileName );
-+
-+		if ( !title ) {
-+			title = mw.Title.newFromImg( $thumb );
-+		}
-+
-+		if ( isArchive && timestamp ) {
++		const title = mw.Title.makeTitle( 6, fileName ) || mw.Title.newFromImg( $thumb );
++		if ( title && timestamp ) {
 +			title.timestamp = timestamp;
 +		}
++		return title;
++	}
 +
-		let caption;
+	/**
+	 * Processes a thumb, making use of the specified structure,
+	 *   https://www.mediawiki.org/wiki/Specs/HTML#Media
+@@ -425,7 +458,7 @@ class MultimediaViewerBootstrap {
+		const $thumb = $( thumb );
+		let $link = $thumb.parent();
+		const $thumbContainer = $link.parent();
+-		const title = mw.Title.newFromImg( $thumb );
++		const title = this.getTitleFromThumb( $thumb );
  
-		if ( !this.isValidExtension( title ) ) {
+		if ( !$link.hasClass( 'mw-file-description' ) ) {
+			if ( $link.next().hasClass( 'mw-file-magnify' ) ) {
+@@ -445,10 +478,6 @@ class MultimediaViewerBootstrap {
+			return;
+		}
+ 
+-		if ( this.isOldFileVersionThumb( $thumb.prop( 'currentSrc' ) || $thumb.prop( 'src' ) ) ) {
+-			return;
+-		}
+-
+		if ( $thumbContainer.length ) {
+			this.preloadAssets( $thumbContainer );
+		}
