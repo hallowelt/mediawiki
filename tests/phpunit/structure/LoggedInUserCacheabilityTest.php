@@ -78,6 +78,8 @@ class LoggedInUserCacheabilityTest extends MediaWikiIntegrationTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
+		// Disable ESI - to check it is ESI ready. ESI mode will ignore problems.
+		$this->setMwGlobals( 'wgOutputUseFragments', null );
 		// Avoid failures if CentralAuth is loaded and configured to use SUL3
 		$this->clearHook( 'AuthManagerFilterProviders' );
 	}
@@ -332,6 +334,8 @@ class LoggedInUserCacheabilityTest extends MediaWikiIntegrationTestCase {
 		unset( $menus['user-menu']['uploads'] );
 		// From AdminLinks extension (T445751)
 		unset( $menus['user-menu']['adminlinks'] );
+		// From LiquidThreads extension (T448048)
+		unset( $menus['user-menu']['newmessages'] );
 		unset( $menus['user-menu']['logout'] );
 	}
 

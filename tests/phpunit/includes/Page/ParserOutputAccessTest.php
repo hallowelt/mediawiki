@@ -70,7 +70,9 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 		return $html;
 	}
 
-	private function assertContainsHtml( $needle, $actual, $msg = '', $postproc = true ) {
+	private function assertContainsHtml(
+		string $needle, $actual, string $msg = '', bool $postproc = true
+	) {
 		$this->assertNotNull( $actual );
 
 		if ( $actual instanceof StatusValue ) {
@@ -1502,7 +1504,17 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 		$this->assertEquals( array_fill( 0, count( $calls ), $parsoid ), $calls );
 	}
 
-	public function testPostprocCacheSplit() {
+	public static function provideUseParsoid(): array {
+		return [
+			'Use Parsoid' => [ true ],
+			'Use Legacy' => [ false ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideUseParsoid
+	 */
+	public function testPostprocCacheSplit( bool $useParsoid ) {
 		$parserCacheFactory = $this->createMock( ParserCacheFactory::class );
 		$revisionOutputCache = $this->getRevisionOutputCache( new HashBagOStuff() );
 		$caches = [
@@ -1530,7 +1542,7 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 			'parserCacheFactory' => $parserCacheFactory
 		] );
 		$parserOptions0 = $this->getParserOptions();
-		$parserOptions0->setUseParsoid( false );
+		$parserOptions0->setUseParsoid( $useParsoid );
 		$page = $this->getNonexistingTestPage( __METHOD__ );
 		$output = $access->getCachedParserOutput( $page, $parserOptions0 );
 		$this->assertNull( $output );
@@ -1538,7 +1550,7 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 		$this->assertCount( 1, $calls );
 
 		$parserOptions1 = $this->getParserOptions();
-		$parserOptions1->setUseParsoid( false );
+		$parserOptions1->setUseParsoid( $useParsoid );
 		$parserOptions1->enablePostproc();
 		$output = $access->getCachedParserOutput( $page, $parserOptions1 );
 		$this->assertNull( $output );
@@ -1550,7 +1562,9 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 		$calls = [];
 		$this->editPage( $page, "== Hello ==" );
 		$status0 = $access->getParserOutput( $page, $parserOptions0 );
-		$this->assertContainsHtml( '<mw:editsection page="', $status0, '', false );
+		if ( !$useParsoid ) {
+			$this->assertContainsHtml( '<mw:editsection page="', $status0, '', false );
+		}
 		$status1 = $access->getParserOutput( $page, $parserOptions1 );
 		$this->assertContainsHtml( '<div class="mw-heading mw-heading2"><h2 id="Hello">Hello</h2><span class="mw-editsection">', $status1, '', false );
 		$this->assertNotSameHtml( $status0, $status1, '', false );
@@ -1684,7 +1698,10 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 		$this->assertArrayEquals( [ 'postproc-parsoid-pcache' ], $calls, true );
 	}
 
-	public function testPostprocRevisionCacheSplit() {
+	/**
+	 * @dataProvider provideUseParsoid
+	 */
+	public function testPostprocRevisionCacheSplit( bool $useParsoid ) {
 		$parserCacheFactory = $this->createMock( ParserCacheFactory::class );
 		$parserCache = $this->getParserCache( 'test', new HashBagOStuff() );
 		$caches = [
@@ -1716,10 +1733,11 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 		$secondRev = $this->editPage( $page, '== Second ==' )->getNewRevision();
 
 		$parserOptions0 = $this->getParserOptions();
+		$parserOptions0->setUseParsoid( $useParsoid );
 		$parserOptions0->setOption( 'includeDebugInfo', false );
 		$status = $access->getParserOutput( $page, $parserOptions0, $firstRev );
 		$this->assertContainsHtml( 'First', $status );
-		// Check that we used the "not parsoid" revision cache
+		// Check that we used the "not postproc" revision cache
 		$this->assertNotEmpty( $calls );
 		$notPostproc = $calls[0];
 		$this->assertEquals( array_fill( 0, count( $calls ), $notPostproc ), $calls );
@@ -1727,11 +1745,12 @@ class ParserOutputAccessTest extends ParserCacheTestBase {
 
 		$calls = [];
 		$parserOptions1 = $this->getParserOptions();
+		$parserOptions1->setUseParsoid( $useParsoid );
 		$parserOptions1->setOption( 'includeDebugInfo', false );
 		$parserOptions1->enablePostproc();
 		$status = $access->getParserOutput( $page, $parserOptions1, $firstRev );
-		$this->assertContainsHtml( 'First', $status, false );
-		$this->assertContainsHtml( '<div class="mw-heading mw-heading2"><h2 id="First">First</h2><span class="mw-editsection">', $status, false );
+		$this->assertContainsHtml( 'First', $status, '', false );
+		$this->assertContainsHtml( '<div class="mw-heading mw-heading2"><h2 id="First">First</h2><span class="mw-editsection">', $status, '', false );
 		$this->assertNotEmpty( $calls );
 		$postproc = $calls[0];
 		$this->assertNotEquals( $notPostproc, $postproc, "Should use different caches" );

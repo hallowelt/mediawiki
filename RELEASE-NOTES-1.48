@@ -150,7 +150,7 @@ For notes on 1.47.x and older releases, see HISTORY.
 ==== Changed external libraries ====
 
 * Updated codex, codex-design-tokens and codex-icons
-  from v2.7.0 to v2.8.0.
+  from v2.7.0 to v2.9.0.
 * Updated composer/semver from 3.5.1 to 3.6.0.
 * Updated guzzlehttp/guzzle from 7.16.5 to 7.17.2.
 * Updated justinrainbow/json-schema from 6.14.0 to 6.16.0.
@@ -174,9 +174,11 @@ For notes on 1.47.x and older releases, see HISTORY.
 * Updated ergebnis/phpunit-slow-test-detector from 2.26.0 to 2.29.0.
 * Updated eslint-config-wikimedia from 0.32.5 to 0.33.1.
 * Updated grunt-eslint from 24.3.0 to 26.0.0.
+* Updated grunt-stylelint from 0.21.0 to 0.22.0.
 * Updated mediawiki/mediawiki-codesniffer from 52.0.1 to 52.0.2.
 * Updated phpunit/phpunit from 9.6.38 to 9.6.39.
 * Updated seld/jsonlint from 1.12.1 to 1.12.2.
+* Updated stylelint-config-wikimedia from 0.19.4 to 0.21.1.
 * …
 
 ==== Removed external libraries ====
