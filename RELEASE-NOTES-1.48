@@ -66,6 +66,9 @@ For notes on 1.47.x and older releases, see HISTORY.
 * $wgStatsdServer and $wgStatsdMetricPrefix, deprecated since 1.25
   and unused since 1.45, have been removed. For StatsD support, see:
   https://www.mediawiki.org/wiki/Manual:Stats.
+* $wgSlaveLagWarning and $wgSlaveLagCritical, replaced in 1.36 by
+  $wgDatabaseReplicaLagWarning and $wgDatabaseReplicaLagCritical, are no
+  longer read or set.
 * …
 
 === New user-facing features in 1.48 ===
@@ -152,7 +155,7 @@ For notes on 1.47.x and older releases, see HISTORY.
 * Updated codex, codex-design-tokens and codex-icons
   from v2.7.0 to v2.9.0.
 * Updated composer/semver from 3.5.1 to 3.6.0.
-* Updated guzzlehttp/guzzle from 7.16.5 to 7.17.2.
+* Updated guzzlehttp/guzzle from 7.16.5 to 7.18.0.
 * Updated justinrainbow/json-schema from 6.14.0 to 6.16.0.
 * Updated mck89/peast from 1.18.0 to 1.18.3.
 * Updated monolog/monolog from 3.12.0 to 3.13.0.
@@ -325,7 +328,10 @@ For notes on 1.47.x and older releases, see HISTORY.
 * (T332865) Tests that extend MediaWikiUnitTestCase or
   MediaWikiIntegrationTestCase now fail if they use a non-static PHPUnit data
   provider. Make the data provider a static method.
+* The global function wfPercent(), deprecated since 1.46, has been removed.
 * The mediawiki.ui.icon module, deprecated in 1.41 and unused, was removed.
+* The EDIT_DEFER_UPDATES constant, deprecated since 1.27, has been removed.
+  Updates are always deferred; drop the flag.
 * …
 
 === Deprecations in 1.48 ===
@@ -350,6 +356,10 @@ For notes on 1.47.x and older releases, see HISTORY.
 * (T443789) REST page routes such as /v1/page/{title} accept a page ID
   formatted like "#123" (URL-encoded as %23123) instead of a title. Invalid
   titles now return a 400 error instead of a 404.
+* Action::getDescription(), which sets the subtitle below the <h1> of action
+  pages, now returns an empty string by default. Previously it returned the
+  message whose key is the lowercase action name. Actions that want a subtitle
+  should override getDescription().
 * …
 
 == Compatibility ==
