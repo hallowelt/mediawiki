@@ -10,7 +10,6 @@ use MediaWiki\CommentStore\CommentStoreComment;
 use MediaWiki\Content\JsonContent;
 use MediaWiki\Content\WikitextContent;
 use MediaWiki\Context\RequestContext;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\RecentChanges\RecentChange;
 use MediaWiki\Request\FauxRequest;
@@ -19,6 +18,7 @@ use MediaWiki\Tests\Api\ApiTestCase;
 use MediaWiki\Tests\ChangeTags\RestrictedTagTestTrait;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 use MediaWiki\Tests\User\TempUser\TempUserTestTrait;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\TitleValue;
 use MediaWiki\User\User;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
@@ -74,22 +74,22 @@ class ApiQueryRecentChangesIntegrationTest extends ApiTestCase {
 
 	private function doAnonPageEdit( LinkTarget $target, $summary ) {
 		$this->disableAutoCreateTempUser();
-		$page = $this->getServiceContainer()->getWikiPageFactory()->newFromLinkTarget( $target );
-		$page->doUserEditContent(
-			$page->getContentHandler()->unserializeContent( __CLASS__ ),
-			$this->getServiceContainer()->getUserFactory()->newAnonymous(),
-			$summary
+		$this->editPage(
+			$target,
+			__CLASS__,
+			$summary,
+			performer: $this->getServiceContainer()->getUserFactory()->newAnonymous()
 		);
 	}
 
 	private function doTempPageEdit( LinkTarget $target, $summary ) {
 		// Set up temp user config
 		$this->enableAutoCreateTempUser();
-		$page = $this->getServiceContainer()->getWikiPageFactory()->newFromLinkTarget( $target );
-		$page->doUserEditContent(
-			$page->getContentHandler()->unserializeContent( __CLASS__ ),
-			$this->mockTempUltimateAuthority(),
-			$summary
+		$this->editPage(
+			$target,
+			__CLASS__,
+			$summary,
+			performer: $this->mockTempUltimateAuthority()
 		);
 	}
 

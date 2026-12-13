@@ -214,6 +214,7 @@ use MediaWiki\RecentChanges\ChangeTrackingEventIngress;
 use MediaWiki\RecentChanges\PatrolManager;
 use MediaWiki\RecentChanges\RecentChangeFactory;
 use MediaWiki\RecentChanges\RecentChangeLookup;
+use MediaWiki\RecentChanges\RecentChangeNotificationHandler;
 use MediaWiki\RecentChanges\RecentChangeRCFeedNotifier;
 use MediaWiki\RecentChanges\RecentChangeStore;
 use MediaWiki\Registration\ExtensionRegistry;
@@ -1772,7 +1773,7 @@ return [
 	'NotificationService' => static function ( MediaWikiServices $services ): NotificationService {
 		$handlers = ExtensionRegistry::getInstance()->getAttribute( 'NotificationHandlers' );
 		// Inject default MediaWiki handlers
-		$handlers[] = NotificationService::RECENT_CHANGE_HANDLER_SPEC;
+		$handlers[] = RecentChangeNotificationHandler::SPEC;
 
 		return new NotificationService(
 			LoggerFactory::getInstance( 'Notification' ),
@@ -3397,7 +3398,7 @@ return [
 			// The wpAntispam check in EditPage::internalAttemptSave uses the 'SimpleAntiSpam' channel, but
 			// SpamRegexConstraint uses 'SpamRegex'.
 			// TODO can they be combined into the same channel?
-			LoggerFactory::getProvider()->getLogger( 'SpamRegex' ),
+			LoggerFactory::getInstance( 'SpamRegex' ),
 
 			// LinkPurgeRateLimitConstraint
 			$services->getRateLimiter(),

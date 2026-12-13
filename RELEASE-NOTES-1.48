@@ -166,6 +166,7 @@ For notes on 1.47.x and older releases, see HISTORY.
 * Updated wikimedia/css-sanitizer from 6.2.1 to 6.2.3.
 * Updated wikimedia/ip-utils from 6.0.1 to 6.0.3.
 * Updated wikimedia/less from 5.5.1 to 5.5.2.
+* Updated wikimedia/minify from 2.12.0 to 2.13.0.
 * Updated wikimedia/remex-html from 6.0.0 to 6.0.2.
 * Updated wikimedia/utfnormal from 4.0.0 to 5.0.0.
 * Updated wikimedia/xmp-reader from 0.10.3 to 0.11.0.
@@ -347,6 +348,10 @@ For notes on 1.47.x and older releases, see HISTORY.
   warnings. Use RecentChangeLookup::getRecentChangeByRevision() instead.
 * RevisionStore::getRcIdIfUnpatrolled() has been deprecated without a
   direct replacement
+* MediaWiki\Linker\LinkTarget has been moved to MediaWiki\Title\LinkTarget.
+  The old name is kept as a deprecated alias.
+* SpecialVersion::getVersion() has been deprecated. Use
+  GitInfo::getMediaWikiVersion() instead.
 * …
 
 === Other changes in 1.48 ===

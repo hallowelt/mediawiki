@@ -1,16 +1,15 @@
 <?php
 
 use MediaWiki\Cache\BacklinkCache;
-use MediaWiki\Content\WikitextContent;
 use MediaWiki\Exception\MWException;
 use MediaWiki\Language\MessageCache;
 use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\Language\RawMessage;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Message\Message;
 use MediaWiki\Page\Article;
 use MediaWiki\Page\PageIdentityValue;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\MalformedTitleException;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleValue;
@@ -1303,11 +1302,7 @@ class TitleTest extends MediaWikiIntegrationTestCase {
 
 		$article = new Article( $title );
 		$page = $article->getPage();
-		$page->doUserEditContent(
-			new WikitextContent( 'Some [[link]]' ),
-			$this->getTestSysop()->getUser(),
-			'summary'
-		);
+		$this->editPage( $page, 'Some [[link]]' );
 
 		// Tell Title it doesn't know whether it exists
 		$title->mArticleID = -1;
@@ -1337,11 +1332,7 @@ class TitleTest extends MediaWikiIntegrationTestCase {
 
 		$article = new Article( $title );
 		$page = $article->getPage();
-		$page->doUserEditContent(
-			new WikitextContent( 'Some [[link]]' ),
-			$this->getTestSysop()->getUser(),
-			'summary'
-		);
+		$this->editPage( $page, 'Some [[link]]' );
 
 		$this->assertGreaterThan( 0, $title->getArticleID() );
 		$this->assertSame( $title->getArticleID(), $title->getId() );
