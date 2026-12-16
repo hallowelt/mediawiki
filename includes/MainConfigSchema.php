@@ -3213,7 +3213,11 @@ class MainConfigSchema {
 	 *                  - DBO_PERSISTENT: Enables persistent database connections
 	 *
 	 *   - ssl:         (optional) Boolean, whether to use TLS encryption. Overrides DBO_SSL.
-	 *   - max lag:     (optional) Maximum replication lag before a replica DB goes out of rotation
+	 *   - max lag:     (optional) Maximum replication lag before a replica DB goes out of rotation.
+	 *                  This also controls when we reduce CDN caching of page views
+	 *                  ($wgCdnMaxageLagged), and display a message in the skin footer
+	 *                  (SkinComponentLastModified).
+	 *                  Default: Wikimedia\Rdbms\ServerInfo::MAX_LAG_DEFAULT
 	 *   - is static:   (optional) Set to true if the dataset is static and no replication is used.
 	 *   - cliMode:     (optional) Connection handles will not assume that requests are short-lived
 	 *                  nor that INSERT..SELECT can be rewritten into a buffered SELECT and INSERT.
@@ -3359,22 +3363,18 @@ class MainConfigSchema {
 	];
 
 	/**
-	 * If lag is higher than $wgDatabaseReplicaLagWarning, show a warning in some special
-	 * pages (like watchlist). If the lag is higher than $wgDatabaseReplicaLagCritical,
-	 * show a more obvious warning.
+	 * If lag is higher than this, show a warning on some special pages.
 	 *
+	 * Applies to SpecialRecentChanges, SpecialWatchlist, and SpecialContributions.
+	 *
+	 * This should be higher than the 'max lag' value in $wgLBFactoryConf,
+	 * defaulting to Wikimedia\Rdbms\ServerInfo::MAX_LAG_DEFAULT.
+	 *
+	 * @see OutputPage::showLagWarning
 	 * @since 1.36
 	 */
 	public const DatabaseReplicaLagWarning = [
 		'default' => 10,
-	];
-
-	/**
-	 * @see self::DatabaseReplicaLagWarning
-	 * @since 1.36
-	 */
-	public const DatabaseReplicaLagCritical = [
-		'default' => 30,
 	];
 
 	/**
@@ -4811,6 +4811,9 @@ class MainConfigSchema {
 
 	/**
 	 * Cache timeout for the CDN when DB replica DB lag is high
+	 *
+	 * High replica lag is configured by the 'max lag' value in $wgLBFactoryConf,
+	 * defaulting to Wikimedia\Rdbms\ServerInfo::MAX_LAG_DEFAULT.
 	 *
 	 * @see self::CdnMaxAge
 	 * @since 1.27
@@ -8238,6 +8241,7 @@ class MainConfigSchema {
 				'editmywatchlist' => true,
 				'createwithcontentmodel' => true,
 				'logout' => true,
+				'userrights-limited' => true,
 			],
 			'autoconfirmed' => [
 				'autoconfirmed' => true,
@@ -8408,6 +8412,9 @@ class MainConfigSchema {
 	 *
 	 * This allows users in the '*' group (i.e. any user) to remove themselves from
 	 * any group that they happen to be in.
+	 *
+	 * The user also needs the 'userrights-limited' right for these settings to
+	 * have an effect.
 	 */
 	public const GroupsAddToSelf = [
 		'default' => [],
@@ -8742,6 +8749,10 @@ class MainConfigSchema {
 	 * ```
 	 * $wgRemoveGroups['sysop'] = [ 'sysop', 'bot' ];
 	 * ```
+	 *
+	 * The user making the change also needs the 'userrights-limited' right for
+	 * these settings to have an effect. Users with the 'userrights' right can
+	 * add and remove all groups.
 	 */
 	public const AddGroups = [
 		'default' => [],
@@ -13075,11 +13086,15 @@ class MainConfigSchema {
 
 	/**
 	 * Maximum amount of DB lag on a majority of DB replica DBs to tolerate
-	 * before forcing bots to retry any write requests via API errors.
+	 * before forcing bots to retry their write requests later, via an API error.
 	 *
 	 * This should be lower than the 'max lag' value in $wgLBFactoryConf.
+	 *
+	 * @see MediaWiki\Api\ApiMain::checkBotReadOnly
+	 * @see Wikimedia\Rdbms\ServerInfo::getServerMaxLag
 	 */
 	public const APIMaxLagThreshold = [
+		// FIXME: This is not lower than the default 'max lag', which is 6.
 		'default' => 7,
 	];
 

@@ -404,7 +404,6 @@ return [
 			'LocalDatabases' => [
 			],
 			'DatabaseReplicaLagWarning' => 10,
-			'DatabaseReplicaLagCritical' => 30,
 			'MaxExecutionTimeForExpensiveQueries' => 0,
 			'VirtualDomainsMapping' => [
 			],
@@ -1287,6 +1286,7 @@ return [
 					'editmywatchlist' => true,
 					'createwithcontentmodel' => true,
 					'logout' => true,
+					'userrights-limited' => true,
 				],
 				'autoconfirmed' => [
 					'autoconfirmed' => true,

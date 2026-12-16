@@ -59,6 +59,9 @@ For notes on 1.47.x and older releases, see HISTORY.
   log entries store their parameters (log_params) as JSON (SCHEMA_COMPAT_NEW)
   or as serialized PHP (SCHEMA_COMPAT_OLD, the default and previous behavior).
   Both formats are read regardless of this setting.
+* Added a new 'userrights-limited' right, required for group changes that
+  $wgAddGroups, $wgRemoveGroups, $wgGroupsAddToSelf and $wgGroupsRemoveFromSelf
+  allow. It is given to all users by default, but not included in grants.
 * …
 
 ==== Changed configuration ====
@@ -74,6 +77,10 @@ For notes on 1.47.x and older releases, see HISTORY.
 * $wgSlaveLagWarning and $wgSlaveLagCritical, replaced in 1.36 by
   $wgDatabaseReplicaLagWarning and $wgDatabaseReplicaLagCritical, are no
   longer read or set.
+* $wgDatabaseReplicaLagCritical has been removed. The message rendered by
+  OutputPage::showLagWarning on Special:RecentChanges, Special:Watchlist, and
+  Special:Contributions no longer has a separate "criticial" version.
+  The $wgDatabaseReplicaLagWarning configuration continues to work.
 * …
 
 === New user-facing features in 1.48 ===
@@ -138,6 +145,9 @@ For notes on 1.47.x and older releases, see HISTORY.
   to TitleDef::TITLE_PARAM_VALUE, to get a TitleParam that has the page next to
   the title as requested. TitleDef::LINK_TARGET_VALUE replaces true, which is
   still accepted.
+* (T447911) SpecialPage has a new canHaveLanguageLinks() method. Special pages
+  override it and return false when language links to the same special page
+  on other wikis do not make sense.
 * (T445309) DomainEventDispatcher::dispatch() also accepts an IDatabase, to tie
   the event to the transaction of a database other than the local primary one.
 * …
@@ -322,6 +332,10 @@ For notes on 1.47.x and older releases, see HISTORY.
   There is no replacement; pass a fixed TTL instead.
 * DBAccessObjectUtils::getDBFromIndex(), deprecated since 1.42, has been
   removed. Use DBAccessObjectUtils::getDBFromRecency() instead.
+* IDatabase::getCacheSetOptions(), deprecated since 1.47, has been removed.
+* IDatabase::getSessionLagStatus() has been removed without deprecation. Use
+  ILBFactory::laggedReplicaUsed(), ILoadBalancer::getMaxLag(), or
+  IDatabase::getLag instead.
 * HookContainer::getHandlerCallbacks(), deprecated since 1.41, has been
   removed.
 * MediaWikiServices::disableStorageBackend(), deprecated since 1.40, has been
@@ -338,6 +352,8 @@ For notes on 1.47.x and older releases, see HISTORY.
 * The mediawiki.ui.icon module, deprecated in 1.41 and unused, was removed.
 * The EDIT_DEFER_UPDATES constant, deprecated since 1.27, has been removed.
   Updates are always deferred; drop the flag.
+* API modules using ApiBase::requirePostedParameters() must also override
+  mustBePosted() to return true.
 * …
 
 === Deprecations in 1.48 ===

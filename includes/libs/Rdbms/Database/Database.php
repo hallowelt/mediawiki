@@ -2372,7 +2372,6 @@ abstract class Database implements Stringable, IDatabaseForOwner, IMaintainableD
 		// Treat "BEGIN" as a trivial query to gauge the RTT delay
 		$rtt = ( ConvertibleTimestamp::hrtime() - $beginTimer ) / 1e9;
 		$this->transactionManager->onBeginInCriticalSection( $mode, $fname, $rtt );
-		$this->replicationReporter->resetReplicationLagStatus( $this );
 		$this->completeCriticalSection( __METHOD__, $cs );
 	}
 
@@ -2713,42 +2712,6 @@ abstract class Database implements Stringable, IDatabaseForOwner, IMaintainableD
 		$this->runTransactionListenerCallbacks( self::TRIGGER_ROLLBACK );
 
 		return $ok;
-	}
-
-	/**
-	 * Merge the result of getSessionLagStatus() for several DBs
-	 * using the most pessimistic values to estimate the lag of
-	 * any data derived from them in combination
-	 *
-	 * This is information is useful for caching modules
-	 *
-	 * @see WANObjectCache::set()
-	 * @see WANObjectCache::getWithSetCallback()
-	 *
-	 * @param IReadableDatabase|null ...$dbs
-	 * Note: For backward compatibility, it is allowed for null values
-	 * to be passed among the parameters. This is deprecated since 1.36,
-	 * only IReadableDatabase objects should be passed.
-	 *
-	 * @return array Map of values:
-	 *   - lag: highest lag of any of the DBs or false on error (e.g. replication stopped)
-	 *   - since: oldest UNIX timestamp of any of the DB lag estimates
-	 *   - pending: whether any of the DBs have uncommitted changes
-	 * @throws DBError
-	 * @since 1.27
-	 * @deprecated since 1.47, has no effect and should be removed
-	 */
-	public static function getCacheSetOptions( ?IReadableDatabase ...$dbs ) {
-		wfDeprecated( __METHOD__, '1.47' );
-		$res = [ 'pending' => false ];
-
-		foreach ( $dbs as $db ) {
-			if ( $db instanceof IDatabaseForOwner ) {
-				$res['pending'] = $res['pending'] ?: $db->writesPending();
-			}
-		}
-
-		return $res;
 	}
 
 	/** @inheritDoc */
@@ -3584,11 +3547,6 @@ abstract class Database implements Stringable, IDatabaseForOwner, IMaintainableD
 	/** @inheritDoc */
 	public function getLag() {
 		return $this->replicationReporter->getLag( $this );
-	}
-
-	/** @inheritDoc */
-	public function getSessionLagStatus() {
-		return $this->replicationReporter->getSessionLagStatus( $this );
 	}
 
 	/* End of methods delegated to ReplicationReporter. */
