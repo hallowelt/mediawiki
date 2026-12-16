@@ -1,8 +1,8 @@
 diff --git a/resources/src/mediawiki.page.gallery.slideshow.js b/resources/src/mediawiki.page.gallery.slideshow.js
-index f41292e107f..7c5a01a0a7b 100644
+index 54f9bf7932c..368477d636b 100644
 --- a/resources/src/mediawiki.page.gallery.slideshow.js
 +++ b/resources/src/mediawiki.page.gallery.slideshow.js
-@@ -367,8 +367,21 @@
+@@ -382,8 +382,21 @@
  
  		if ( this.imageInfoCache[ imageSrc ] === undefined ) {
  			const api = new mw.Api();
