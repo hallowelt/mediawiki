@@ -1,13 +1,13 @@
 diff --git a/includes/PdfHandler.php b/includes/PdfHandler.php
-index cc3b1bd..7363209 100644
+index 8a428cc..902e84f 100644
 --- a/includes/PdfHandler.php
 +++ b/includes/PdfHandler.php
-@@ -227,7 +227,7 @@ class PdfHandler extends ImageHandler {
-		);
-		$cmd .= " | " . wfEscapeShellArg(
-			$wgPdfPostProcessor,
+@@ -229,7 +229,7 @@ class PdfHandler extends ImageHandler {
+ 		);
+ 		$cmd .= " | " . Shell::escape(
+ 			$pdfPostProcessor,
 -			"-",
 +			"jpeg:-",
-			"-depth",
-			"8",
-			"-quality",
+ 			"-depth",
+ 			"8",
+ 			"-quality",
