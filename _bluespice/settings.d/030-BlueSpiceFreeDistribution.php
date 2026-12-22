@@ -124,7 +124,6 @@ $GLOBALS['bsgEnabledExtensions']['Echo'] = $GLOBALS['IP'] . '/extensions/BlueSpi
 $GLOBALS['bsgEnabledExtensions']['OOJSPlus'] = true;
 $GLOBALS['wgOOJSPlusUseSplitTitleInputWidgetOptions'] = true;
 
-$GLOBALS['bsgEnabledExtensions']['PageExcerpts'] = true;
 $GLOBALS['bsgEnabledExtensions']['PageHeader'] = true;
 $GLOBALS['bsgEnabledExtensions']['PageLayouts'] = true;
 $GLOBALS['bsgEnabledExtensions']['PDFCreator'] = true;
@@ -133,6 +132,7 @@ $GLOBALS['bsgEnabledExtensions']['RSS'] = true;
 $GLOBALS['bsgEnabledExtensions']['StandardDialogs'] = true;
 $GLOBALS['bsgEnabledExtensions']['TemplateData'] = true;
 $GLOBALS['bsgEnabledExtensions']['TemplateStyles'] = true;
+$GLOBALS['bsgEnabledExtensions']['Thumbro'] = true;
 $GLOBALS['bsgEnabledExtensions']['TwoColConflict'] = true;
 $GLOBALS['bsgEnabledExtensions']['UrlGetParameters'] = true;
 
@@ -164,6 +164,7 @@ $GLOBALS['wgVisualEditorAllowExternalLinkPaste'] = true;
 
 $GLOBALS['bsgEnabledExtensions']['VisualEditorPlus'] = true;
 $GLOBALS['bsgEnabledExtensions']['VueJsPlus'] = true;
+$GLOBALS['bsgEnabledExtensions']['Webhooks'] = true;
 
 $GLOBALS['bsgEnabledExtensions']['WikiEditor'] = true;
 $GLOBALS['wgHiddenPrefs'][] = 'usebetatoolbar';

@@ -18,7 +18,6 @@
 		"mediawiki/menu-editor": "dev-REL1_47",
 		"mediawiki/notify-me": "dev-REL1_47",
 		"mediawiki/oojsplus": "dev-REL1_47",
-		"mediawiki/page-excerpts": "dev-main",
 		"mediawiki/page-header": "dev-master",
 		"mediawiki/page-layouts": "dev-main",
 		"mediawiki/pdf-creator": "dev-REL1_47",
@@ -31,6 +30,8 @@
 		"mediawiki/user-profile": "dev-REL1_47",
 		"mediawiki/visual-editor-plus": "dev-REL1_47",
 		"mediawiki/vuejs-plus": "dev-REL1_47",
+		"mediawiki/webhooks": "dev-main",
+		"starcitizentools/thumbro": "2.2.*",
 		"starcitizenwiki/embedvideo": "4.3.*",
 		"universal-omega/dynamic-page-list4": "dev-main"
 	}
