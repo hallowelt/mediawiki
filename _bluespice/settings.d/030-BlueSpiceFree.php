@@ -5,7 +5,6 @@ $GLOBALS['bsgEnabledExtensions']['BlueSpiceAbout'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceArticleInfo'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceAuthors'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceAvatars'] = true;
-$GLOBALS['bsgEnabledExtensions']['BlueSpiceChecklist'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceConfigManager'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceContextMenu'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceCountThings'] = true;
