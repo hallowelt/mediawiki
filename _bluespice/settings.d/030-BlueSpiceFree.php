@@ -5,7 +5,6 @@ $GLOBALS['bsgEnabledExtensions']['BlueSpiceAbout'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceArticleInfo'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceAuthors'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceAvatars'] = true;
-$GLOBALS['bsgEnabledExtensions']['BlueSpiceChecklist'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceConfigManager'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceContextMenu'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceCountThings'] = true;
@@ -66,3 +65,4 @@ $GLOBALS['wgUploadDialog']['format']['filepage'] = '$DESCRIPTION $CATEGORIES';
 
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceWatchList'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceWhoIsOnline'] = true;
+$GLOBALS['bsgEnabledExtensions']['StatusBadges'] = true;
