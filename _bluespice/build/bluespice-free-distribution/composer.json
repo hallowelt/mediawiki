@@ -31,7 +31,7 @@
 		"mediawiki/visual-editor-plus": "dev-REL1_47",
 		"mediawiki/vuejs-plus": "dev-REL1_47",
 		"mediawiki/webhooks": "dev-main",
-		"starcitizentools/thumbro": "2.1.*",
+		"starcitizentools/thumbro": "2.2.*",
 		"starcitizenwiki/embedvideo": "4.3.*",
 		"universal-omega/dynamic-page-list4": "dev-main"
 	}

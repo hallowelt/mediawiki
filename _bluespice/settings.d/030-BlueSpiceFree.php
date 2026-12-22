@@ -65,3 +65,4 @@ $GLOBALS['wgUploadDialog']['format']['filepage'] = '$DESCRIPTION $CATEGORIES';
 
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceWatchList'] = true;
 $GLOBALS['bsgEnabledExtensions']['BlueSpiceWhoIsOnline'] = true;
+$GLOBALS['bsgEnabledExtensions']['StatusBadges'] = true;
