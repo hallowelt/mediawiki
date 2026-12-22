@@ -1,0 +1,34 @@
+diff --git a/resources/mmv.common/provider/mmv.provider.ImageInfo.js b/resources/mmv.common/provider/mmv.provider.ImageInfo.js
+index 4b0e5ca..8163440 100644
+--- a/resources/mmv.common/provider/mmv.provider.ImageInfo.js
++++ b/resources/mmv.common/provider/mmv.provider.ImageInfo.js
+@@ -101,9 +101,10 @@ class ImageInfo {
+	async get( file, iiurlparam ) {
+		// Keep the plain title as the cache key when no handler parameter is set, so
+		// invalidate() (which is keyed by title alone) keeps working for the common case.
+-		const cacheKey = iiurlparam ?
++		let cacheKey = iiurlparam ?
+			[ file.getPrefixedDb(), iiurlparam ].join() :
+			file.getPrefixedDb();
++		cacheKey += file.timestamp || '';
+ 
+		let promise = this.cache[ cacheKey ];
+		if ( !promise ) {
+@@ -114,6 +115,8 @@ class ImageInfo {
+				titles: file.getPrefixedDb(),
+				iiprop: this.iiprop,
+				iiurlparam,
++				// Old file version: list imageinfo from just before its archive timestamp
++				iistart: file.timestamp ? file.timestamp - 1 : undefined,
+				iiextmetadatafilter: this.iiextmetadatafilter,
+				iiextmetadatalanguage: this.language,
+				uselang: 'content',
+@@ -152,7 +155,7 @@ class ImageInfo {
+	 * @param {mw.Title} file
+	 */
+	invalidate( file ) {
+-		delete this.cache[ file.getPrefixedDb() ];
++		delete this.cache[ file.getPrefixedDb() + ( file.timestamp || '' ) ];
+	}
+ 
+	/**
